@@ -1,0 +1,660 @@
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- css -->
+    <style>
+        body {
+            background: linear-gradient(135deg, palevioletred, pink);
+            display: flex;
+            align-items: center;
+            align-content: center;
+            text-align: center;
+            flex-direction: column;
+
+        }
+
+        /* ular tangga */
+        .game {
+
+            position: relative;
+
+            width: 500px;
+
+            margin: auto;
+
+        }
+
+        .board {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(10, 45px);
+
+            gap: 5px;
+
+        }
+
+        .kotak {
+
+            width: 45px;
+            height: 45px;
+
+            background: pink;
+
+            border-radius: 10px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            font-size: 12px;
+
+        }
+
+        /* player */
+
+        #player1,
+        #player2 {
+
+            position: absolute;
+
+            width: 30px;
+            height: 30px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            font-size: 20px;
+
+            transition: 0.5s;
+
+            left: 0;
+
+            top: 0;
+
+            z-index: 10;
+
+        }
+
+        #player2 {
+
+            margin-left: 15px;
+
+        }
+
+        /* ular */
+
+        .ular {
+
+            background: crimson;
+
+            color: white;
+
+        }
+
+        /* tangga */
+
+        .tangga {
+
+            background: limegreen;
+
+            color: white;
+
+        }
+
+        /* hukuman */
+
+        .hukuman {
+
+            background: darkviolet;
+
+            color: white;
+
+        }
+
+        /* selesai */
+        /* truth or dare */
+        .kartu {
+            width: 300px;
+            height: 200px;
+            position: relative;
+            transition: 1s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transform: scale(1.03);
+        }
+
+        .flip {
+            transform: rotateY(180deg);
+        }
+
+        .front,
+        .back {
+            width: 100%;
+            height: 100%;
+
+            position: absolute;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 20px;
+
+            font-size: 30px;
+
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .front {
+            background: pink;
+        }
+
+        .back {
+            background: palevioletred;
+            transform: rotateY(180deg);
+        }
+
+        .btnt {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background-color: pink;
+            color: palevioletred;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            margin-bottom: 100px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+
+        }
+    </style>
+    <!-- selesai -->
+</head>
+
+<body>
+    <!-- ular tangga -->
+    <h1 style="margin-bottom: 25px;color: pink;">LEADERSNAKE</h1>
+    <div style="margin-bottom: 25px;" class="game">
+        <div class="board"></div>
+        <div id="player1">🐴</div>
+        <div id="player2">🦄</div>
+    </div>
+    <button style="background-color: pink;color: palevioletred;" class="daduBtn" onclick="LemparDadu()">
+        Lempar🎲
+    </button>
+    <p style="margin-bottom: 100px;" id="hasil"></p>
+    <!-- sound -->
+    <audio id="soundDadu" src="dadu.mp3"></audio>
+    <audio id="soundUlar" src="snake.mp3"></audio>
+    <audio id="soundTangga" src="tangga.mp3"></audio>
+    <audio id="soundWin" src="menang.mp3"></audio>
+    <audio id="soundH" src="hukuman.mp3"></audio>
+    <audio id="soundP" src="pion.mp3"></audio>
+    <audio id="soundB" src="bitton.mp3"></audio>
+    <!-- selesai -->
+    <!-- truth or dare -->
+    <h1 style="color: pink;">PILIH</h1>
+    <div id="card" class="kartu" onclick="closecard()">
+        <div class="front" style="color: palevioletred;">
+            TRUTH OR DARE
+        </div>
+        <div class="back" id="back">
+
+        </div>
+    </div>
+    <div class="buttons">
+        <button class="btnt" onclick="showTruth()">
+            Truth
+        </button>
+        <button class="btnt" onclick="showDare()">
+            Dare
+        </button>
+    </div>
+    <!-- sound -->
+    <audio id="soundBU" src="buku.mp3"></audio>
+    <audio id="soundBI" src="bitton.mp3"></audio>
+    <!-- selesai -->
+
+    <!-- javascript -->
+    <!-- ular tangga -->
+    <script>
+        let board =
+            document.querySelector(".board")
+        let ular = {}
+        for (let i = 0; i < 10; i++) {
+            let kepala =
+                Math.floor(Math.random() * 80) + 20;
+
+            let ekor =
+                kepala -
+                (Math.floor(Math.random() * 15) + 5);
+
+            ular[kepala] = ekor;
+        }
+        let tangga = {}
+        for (let i = 0; i < 10; i++) {
+            let bawah =
+                Math.floor(Math.random() * 70) + 1;
+
+            let atas =
+                bawah +
+                (Math.floor(Math.random() * 20) + 5)
+
+            tangga[bawah] = atas;
+        }
+        let hukuman = []
+        for (let i = 0; i < 15; i++) {
+            let random =
+                Math.floor(Math.random() * 100) + 1;
+
+            hukuman.push(random)
+        }
+        for (let baris = 0; baris < 10; baris++) {
+
+            for (let kolom = 0; kolom < 10; kolom++) {
+
+                let nomor;
+
+                // zig-zag
+                if (baris % 2 == 0) {
+
+                    nomor =
+                        baris * 10 + kolom + 1;
+
+                }
+
+                else {
+
+                    nomor =
+                        baris * 10 + (10 - kolom);
+
+                }
+
+                let classKotak = "kotak";
+
+                if (ular[nomor]) {
+
+                    classKotak += " ular";
+
+                }
+
+                if (tangga[nomor]) {
+
+                    classKotak += " tangga";
+
+                }
+
+                if (hukuman.includes(nomor)) {
+
+                    classKotak += " hukuman";
+
+                }
+
+                board.innerHTML +=
+                    `<div class="${classKotak}">
+            ${nomor}
+        </div>`;
+
+            }
+
+        }
+        let posisi1 = 1;
+        let posisi2 = 1;
+        let giliran = 1;
+        function gerakPlayer(id, posisi) {
+            let player =
+                document.getElementById(id);
+
+            let ukuran = 50;
+
+            let kolom =
+                (posisi - 1) % 10;
+
+            let baris =
+                Math.floor((posisi - 1) / 10);
+
+            if (baris % 2 == 1) {
+
+                kolom = 9 - kolom;
+
+            }
+
+            let geser = 0;
+
+            if (id == "player2") {
+
+                geser = 25;
+
+            }
+
+            player.style.left =
+                (kolom * ukuran) + 10 + geser + "px";
+
+            player.style.top =
+                baris * ukuran + 10 + "px";
+        }
+        function LemparDadu() {
+
+            let dadu =
+                Math.floor(Math.random() * 6) + 1;
+
+            document.getElementById("hasil")
+                .innerHTML =
+                "🎲 " + dadu;
+
+            document
+                .getElementById("soundDadu")
+                .play();
+
+            // PLAYER 1
+            if (giliran == 1) {
+
+                posisi1 += dadu;
+
+                if (posisi1 >= 100) {
+
+                    alert("🐴 Player 1 Menang!");
+                    document
+                        .getElementById("soundWin")
+                        .play();
+
+                    posisi1 = 100;
+                    return;
+                    document
+                        .getElementById("soundP")
+                        .play();
+                }
+
+                if (ular[posisi1]) {
+                    document
+                        .getElementById("soundUlar")
+                        .play();
+                    posisi1 = ular[posisi1];
+
+                    alert("🐍 player 1 kena ular!");
+
+                }
+
+                if (tangga[posisi1]) {
+                    document
+                        .getElementById("soundTangga")
+                        .play();
+
+                    posisi1 = tangga[posisi1];
+
+                    alert("player 1 naik tangga!");
+
+                }
+
+                if (hukuman.includes(posisi1)) {
+                    document
+                        .getElementById("soundH")
+                        .play();
+
+                    alert("player 1 Truth or Dare 😏");
+
+                }
+
+                gerakPlayer(
+                    "player1",
+                    posisi1
+                );
+
+                giliran = 2;
+
+            }
+
+            // PLAYER 2
+            else {
+
+                posisi2 += dadu;
+
+                if (posisi2 >= 100) {
+
+                    alert("🦄 Player 2 Menang!");
+                    document
+                        .getElementById("soundWin")
+                        .play();
+
+                    posisi2 = 100;
+                    return;
+
+                }
+
+                if (ular[posisi2]) {
+                    document
+                        .getElementById("soundUlar")
+                        .play();
+
+                    posisi2 = ular[posisi2];
+
+                    alert("🐍 player 2 kena ular!");
+
+                }
+
+                if (tangga[posisi2]) {
+                    document
+                        .getElementById("soundTangga")
+                        .play();
+
+                    posisi2 = tangga[posisi2];
+
+                    alert("player 2 naik tangga!");
+
+                }
+
+                if (hukuman.includes(posisi2)) {
+                    document
+                        .getElementById("soundH")
+                        .play();
+
+                    alert("player 2 Truth or Dare 😏");
+
+                }
+
+                gerakPlayer(
+                    "player2",
+                    posisi2
+                );
+
+                giliran = 1;
+
+            }
+
+        }
+    </script>
+    <!-- selesai -->
+    <!-- truth or dare -->
+    <script>
+        let Truths = [
+            "Apa hal paling kamu suka dariku?",
+            "Kapan pertama kali suka aku?",
+            "Apa yang paling bikin kangen?",
+            "Momen favorit kita apa?",
+            "Apa yang bikin nyaman dariku?",
+            "Pernah cemburu sama siapa?",
+            "Pernah bohong ke aku nggak?",
+            "Apa ketakutan terbesar kamu?",
+            "Apa rahasia yang belum pernah kamu ceritain ke aku?",
+            "Kalau aku hilang, kamu bakal gimana?",
+            "Pernah nyesel kenal aku?",
+            "Apa hal yang bikin kamu ilfeel?",
+            "Siapa orang yang paling kamu percaya?",
+            "Pernah stalking aku nggak?",
+            "Apa chat pertama kita yang kamu ingat?",
+            "Apa panggilan sayang favorit?",
+            "Kalau aku berubah, kamu masih sayang?",
+            "Apa yang bikin kamu jatuh hati?",
+            "Pernah mikirin aku sebelum tidur?",
+            "Apa hal yang paling kamu takutkan dalam hubungan?",
+            "Pernah nangis gara-gara aku?",
+            "Apa hal paling lucu dari aku?",
+            "Kalau aku marah, kamu ngapain?",
+            "Apa momen paling awkward kita?",
+            "Apa hal yang pengen kamu ubah dari aku?",
+            "Pernah iri sama orang yang dekat aku?",
+            "Apa hal paling romantis yang pernah kamu rasain?",
+            "Kalau aku jauh, kamu kuat?",
+            "Apa arti aku buat kamu?",
+            "Apa hal yang paling kamu banggakan dari aku?",
+            "Pernah kepikiran kita putus?",
+            "Apa hal yang bikin kamu selalu balik ke aku?",
+            "Siapa yang duluan kamu ceritain tentang aku?",
+            "Apa yang bikin kamu nyaman sama aku?",
+            "Apa hal paling bikin kamu tersenyum karena aku?",
+            "Kalau aku minta jujur, kamu siap?",
+            "Apa kebiasaan aku yang kamu suka?",
+            "Apa kebiasaan aku yang kamu gangguin?",
+            "Pernah ngelindungin aku diam-diam?",
+            "Apa hal yang kamu sembunyiin dari aku?",
+            "Apa yang bikin kamu takut kehilangan aku?",
+            "Kalau aku berubah jauh, kamu gimana?",
+            "Apa momen paling berkesan?",
+            "Apa harapan kamu ke aku?",
+            "Apa yang kamu pikirin sekarang tentang aku?",
+            "Pernah pengen chat aku tapi ragu?",
+            "Apa yang bikin kamu bertahan sama aku?",
+            "Apa hal yang bikin kamu jatuh cinta lagi?",
+            "Apa yang kamu rasain sekarang?",
+            "Apa hal yang belum pernah kamu bilang ke aku?",
+            "Kalau aku jadi orang asing, kamu kenal lagi nggak?",
+            "Apa hal yang bikin kamu deg-degan?",
+            "Apa momen paling kamu syukuri?",
+            "Pernah pura-pura cuek padahal peduli?",
+            "Apa yang kamu harapkan dari aku ke depan?",
+            "Apa hal yang bikin kamu tenang?",
+            "Apa hal yang bikin kamu sedih?",
+            "Pernah mikirin masa depan kita?",
+            "Apa hal yang paling kamu rindukan?",
+            "Apa yang bikin kamu takut jujur?",
+            "Apa yang bikin kamu sayang banget?",
+            "Apa hal paling random tentang aku yang kamu suka?",
+            "Apa yang kamu lihat pertama kali dari aku?",
+            "Pernah pengen bilang sesuatu tapi ditahan?",
+            "Apa yang bikin kamu percaya sama aku?",
+            "Apa yang kamu harap aku ngerti tentang kamu?",
+            "Apa hal yang bikin kamu salah tingkah?",
+            "Apa hal yang paling kamu ingat dari aku?",
+            "Apa yang bikin kamu merasa spesial?",
+            "Apa kamu pernah mikir kita jodoh?",
+            "Apa hal yang bikin kamu selalu balik?",
+            "Apa yang kamu takutin dari hubungan ini?",
+            "Apa hal paling jujur tentang perasaan kamu?",
+            "Apa yang bikin kamu nggak bisa lupa aku?",
+            "Apa yang kamu suka dari cara aku ngomong?",
+            "Apa yang bikin kamu nyaman cerita ke aku?",
+            "Apa hal yang paling kamu kagumi?",
+            "Apa yang kamu rasakan saat ini ke aku?",
+            "Apa hal yang kamu harap aku lakukan?",
+            "Apa yang bikin kamu tersenyum sendiri?",
+            "Apa yang bikin kamu sayang tanpa alasan?",
+            "Apa yang kamu pikirkan kalau aku lama bales chat?",
+            "Apa hal yang paling kamu tunggu dari aku?",
+            "Apa yang bikin kamu takut kehilangan momen kita?",
+            "Apa yang kamu harap aku jangan berubah?",
+            "Apa yang bikin kamu merasa dekat?",
+            "Apa hal yang paling kamu rahasiain?",
+            "Apa yang bikin kamu percaya sama perasaan ini?",
+            "Apa hal yang kamu nggak mau hilang dari aku?",
+            "Apa yang bikin kamu inget aku terus?",
+            "Apa yang kamu rasain kalau aku dekat?",
+            "Apa hal paling sederhana yang kamu suka dari aku?",
+            "Apa yang bikin kamu selalu balik lagi?",
+            "Apa yang kamu harapkan dari hubungan ini?"
+        ];
+
+        let Dares = [
+            "Peluk aku (kalau lagi ketemu)",
+            "Tatap mata aku 10 detik",
+            "Pegang tangan aku 1 menit",
+            "Bilang 'aku sayang kamu' langsung",
+            "Kasih senyum paling manis ke aku",
+            "Panggil aku dengan nama sayang",
+            "Buat janji kecil ke aku",
+            "Bisikin hal yang kamu suka dari aku",
+            "Sandaran ke aku 5 detik",
+            "Tepuk kepala aku pelan (candaan)",
+            "VN bilang sayang ke aku",
+            "Kirim foto random",
+            "Spam emoji 20x",
+            "Tulis pesan manis",
+            "Nyanyi 10 detik",
+            "Telepon aku 1 menit",
+            "Kirim stiker lucu",
+            "Bilang 3 alasan kenapa kamu suka aku",
+            "Kirim voice note ketawa",
+            "Chat aku pake kata manja",
+            "Tulis puisi 4 baris",
+            "Kirim emoji sesuai mood kamu",
+            "Tirukan suara lucu",
+            "Kirim foto makanan yang kamu suka",
+            "Buat kata gombal dadakan",
+            "Kirim 5 emoji random",
+            "Bilang 'aku kangen' pake VN",
+            "Tulis nama aku 10 kali",
+            "Kirim selfie sekarang",
+            "Buat 1 kalimat romantis",
+            "Kirim sticker love",
+            "Bilang sesuatu yang bikin aku senyum",
+            "Kirim 3 foto random galeri",
+            "Chat pakai bahasa alay",
+            "Buat panggilan sayang baru",
+            "Kirim VN 5 detik",
+            "Buat rayuan dadakan",
+            "Kirim 10 emoji cinta",
+            "Tulis kata sayang 5 versi",
+            "Kirim foto langit",
+            "Bilang kamu lagi mikirin aku",
+            "Chat cuma pake emoji",
+            "Tulis 1 kalimat jujur",
+            "Kirim emoji favorit kamu",
+            "Buat 1 julukan buat aku",
+            "Bilang hal paling lucu tentang aku",
+            "Kirim VN bilang halo",
+            "Tulis 1 harapan untuk aku",
+            "Buat 1 kalimat semangat",
+            "Kirim pesan random banget",
+            "Bilang 'aku sayang kamu' versi kamu"
+        ];
+
+        function showTruth() {
+            let random = Truths[Math.floor(Math.random() *
+                Truths.length)];
+
+            document.getElementById("back").innerText = random;
+            document.querySelector(".kartu").classList.add("flip");
+            document
+                    .getElementById("soundBI")
+                    .play();
+        }
+        function showDare() {
+            let random = Dares[Math.floor(Math.random() *
+                Dares.length)];
+
+            document.getElementById("back").innerText = random;
+            document.querySelector(".kartu").classList.add("flip");
+            document
+                    .getElementById("soundBI")
+                    .play();
+        }
+
+        function closecard() {
+            document.querySelector(".kartu").classList.remove("flip");
+            document.getElementById("soundBU")
+                    .play();
+        }
+    </script>
+</body>
+
+</html>
